@@ -1,0 +1,237 @@
+<form>
+  <input type="hidden" name="plugin_id" value="nfl_team_schedule" />
+
+  <style>
+    :root {
+      --ink-bg: var(--background-color, var(--color-background, #f5f7fb));
+      --ink-bg-soft: var(--card-background-secondary, var(--color-surface-2, #eef2f7));
+      --ink-panel: var(--card-background, var(--color-surface, #ffffff));
+      --ink-panel-2: var(--card-background-hover, var(--color-surface-2, #f8fafc));
+      --ink-border: var(--border-color, rgba(15, 23, 42, 0.12));
+      --ink-text: var(--text-primary, var(--color-text, #0f172a));
+      --ink-text-muted: var(--text-secondary, var(--color-text-secondary, #475569));
+      --ink-text-soft: var(--text-muted, #64748b);
+      --ink-primary: var(--accent-color, #14b8a6);
+      --ink-info: var(--info-color, #3b82f6);
+      --ink-shadow-sm: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --ink-radius-xl: 18px;
+    }
+
+    html.dark,
+    body.dark,
+    [data-theme="dark"],
+    html[data-theme="dark"] {
+      --ink-bg: var(--background-color, var(--color-background, #0f172a));
+      --ink-bg-soft: var(--card-background-secondary, var(--color-surface-2, #162033));
+      --ink-panel: var(--card-background, var(--color-surface, #111827));
+      --ink-panel-2: var(--card-background-hover, var(--color-surface-2, #172033));
+      --ink-border: var(--border-color, rgba(255, 255, 255, 0.1));
+      --ink-text: var(--text-primary, var(--color-text, #f8fafc));
+      --ink-text-muted: var(--text-secondary, var(--color-text-secondary, #cbd5e1));
+      --ink-text-soft: var(--text-muted, #94a3b8);
+      --ink-shadow-sm: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .nfl-settings-container { width: 100%; box-sizing: border-box; color: var(--ink-text); }
+    .ink-shell { display: grid; gap: 18px; margin-top: 8px; }
+
+    .ink-hero, .ink-section, .ink-hint-card, .ink-link-card {
+      overflow: hidden; border: 1px solid var(--ink-border); border-radius: var(--ink-radius-xl);
+      background: linear-gradient(180deg, var(--ink-panel), var(--ink-panel-2)); box-shadow: var(--ink-shadow-sm);
+    }
+
+    .ink-hero {
+      position: relative; padding: 22px;
+      background:
+        radial-gradient(circle at top right, color-mix(in srgb, var(--ink-primary) 16%, transparent), transparent 34%),
+        radial-gradient(circle at bottom left, color-mix(in srgb, var(--ink-info) 12%, transparent), transparent 30%),
+        linear-gradient(180deg, color-mix(in srgb, var(--ink-panel) 92%, var(--ink-bg-soft) 8%), var(--ink-panel-2));
+    }
+
+    .ink-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; margin-bottom: 10px;
+      border: 1px solid color-mix(in srgb, var(--ink-primary) 22%, transparent); border-radius: 999px;
+      background: color-mix(in srgb, var(--ink-primary) 14%, transparent); color: var(--ink-primary);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+
+    .ink-hero h2 { margin: 0; color: var(--ink-text); font-size: 28px; line-height: 1.08; letter-spacing: -0.03em; }
+    .ink-hero p { max-width: 68ch; margin: 10px 0 0; color: var(--ink-text-muted); font-size: 14px; line-height: 1.6; }
+
+    .ink-hint-card, .ink-link-card { padding: 16px 20px; }
+    .ink-hint-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+
+    .ink-hint-icon, .ink-section-icon, .ink-link-icon {
+      display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center;
+      border: 1px solid var(--ink-border); border-radius: 12px;
+      background: color-mix(in srgb, var(--ink-bg-soft) 65%, var(--ink-panel) 35%); font-size: 18px;
+    }
+
+    .ink-hint-icon {
+      width: 30px; height: 30px; border-color: color-mix(in srgb, var(--ink-primary) 28%, transparent);
+      border-radius: 9px; background: color-mix(in srgb, var(--ink-primary) 14%, transparent); font-size: 16px;
+    }
+
+    .ink-hint-title { margin: 0; color: var(--ink-text); font-size: 14px; font-weight: 700; }
+    .ink-hint-copy, .ink-link-help { margin: 0; color: var(--ink-text-muted); font-size: 12px; line-height: 1.6; }
+
+    .ink-section-header { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-bottom: 1px solid var(--ink-border); }
+    .ink-section-icon { width: 38px; height: 38px; }
+    .ink-section-copy { flex: 1; min-width: 0; }
+    .ink-section-title { margin: 0; color: var(--ink-text); font-size: 18px; font-weight: 700; line-height: 1.2; }
+    .ink-section-subtitle { margin-top: 4px; color: var(--ink-text-muted); font-size: 13px; }
+    .ink-section-body { padding: 18px 20px 20px; }
+
+    .ink-grid { display: grid; gap: 16px; }
+    .ink-field { display: grid; min-width: 0; gap: 8px; }
+    .ink-label { color: var(--ink-text-soft); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .ink-input, .nfl-settings-container input[type="text"], .nfl-settings-container select {
+      box-sizing: border-box; width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--ink-border);
+      border-radius: 12px; outline: none; background: var(--ink-panel); color: var(--ink-text);
+      box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 14%, transparent);
+    }
+
+    .ink-input::placeholder, .nfl-settings-container input::placeholder { color: var(--ink-text-soft); opacity: 1; }
+    .ink-input:focus, .nfl-settings-container input:focus, .nfl-settings-container select:focus {
+      border-color: color-mix(in srgb, var(--ink-primary) 45%, transparent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink-primary) 14%, transparent);
+    }
+
+    .ink-note { margin: 0; color: var(--ink-text-muted); font-size: 12px; line-height: 1.6; }
+
+    .ink-link-card { display: flex; align-items: center; gap: 12px; }
+    .ink-link-icon { width: 38px; height: 38px; background: color-mix(in srgb, var(--ink-info) 13%, var(--ink-panel)); }
+    .ink-link-copy { min-width: 0; }
+    .ink-link-card a { display: inline-block; color: var(--ink-primary); font-weight: 700; text-decoration: none; word-break: break-word; }
+    .ink-link-card a:hover, .ink-link-card a:focus-visible { outline: none; text-decoration: underline; }
+
+    .floatingchat-container-wrap, .floatingchat-container-wrap-mobi { right: 16px !important; bottom: 14px !important; left: unset !important; }
+    .floating-chat-kofi-popup-iframe { right: 16px !important; bottom: 76px !important; left: unset !important; }
+
+    @media (max-width: 760px) {
+      .ink-hero { padding: 18px; }
+      .ink-hero h2 { font-size: 22px; }
+      .ink-section-header, .ink-section-body, .ink-hint-card, .ink-link-card { padding: 16px; }
+      .ink-link-card { align-items: flex-start; }
+    }
+  </style>
+
+  <div class="nfl-settings-container">
+    <div class="ink-shell">
+      <section class="ink-hero">
+        <div class="ink-eyebrow">🏈 NFL team schedule</div>
+        <h2>Show a team’s next kickoff or most recent game.</h2>
+        <p>
+          Pick an NFL team and optionally provide a display title. InkyPi shows today’s game when available, the next
+          scheduled matchup when the team is idle, or the most recently completed game as a fallback.
+        </p>
+      </section>
+
+      <section class="ink-hint-card">
+        <div class="ink-hint-heading">
+          <span class="ink-hint-icon" aria-hidden="true">📅</span>
+          <h3 class="ink-hint-title">Automatic game selection</h3>
+        </div>
+        <p class="ink-hint-copy">
+          No API key is required. The plugin automatically prioritizes today’s game, then the next upcoming matchup,
+          then the most recent finished game when no upcoming game is available.
+        </p>
+      </section>
+
+      <section class="ink-section">
+        <div class="ink-section-header">
+          <span class="ink-section-icon" aria-hidden="true">🏈</span>
+          <div class="ink-section-copy">
+            <h3 class="ink-section-title">Matchup settings</h3>
+            <div class="ink-section-subtitle">Choose the team and optional title shown on the display.</div>
+          </div>
+        </div>
+
+        <div class="ink-section-body">
+          <div class="ink-grid">
+            <div class="ink-field">
+              <label class="ink-label" for="nflTeam">NFL team</label>
+              <select id="nflTeam" name="nflTeam" class="ink-input" required>
+                <option value="ARI">Arizona Cardinals</option>
+                <option value="ATL">Atlanta Falcons</option>
+                <option value="BAL">Baltimore Ravens</option>
+                <option value="BUF">Buffalo Bills</option>
+                <option value="CAR">Carolina Panthers</option>
+                <option value="CHI">Chicago Bears</option>
+                <option value="CIN">Cincinnati Bengals</option>
+                <option value="CLE">Cleveland Browns</option>
+                <option value="DAL">Dallas Cowboys</option>
+                <option value="DEN">Denver Broncos</option>
+                <option value="DET">Detroit Lions</option>
+                <option value="GB">Green Bay Packers</option>
+                <option value="HOU">Houston Texans</option>
+                <option value="IND">Indianapolis Colts</option>
+                <option value="JAX">Jacksonville Jaguars</option>
+                <option value="KC">Kansas City Chiefs</option>
+                <option value="LV">Las Vegas Raiders</option>
+                <option value="LAC">Los Angeles Chargers</option>
+                <option value="LAR">Los Angeles Rams</option>
+                <option value="MIA">Miami Dolphins</option>
+                <option value="MIN">Minnesota Vikings</option>
+                <option value="NE">New England Patriots</option>
+                <option value="NO">New Orleans Saints</option>
+                <option value="NYG">New York Giants</option>
+                <option value="NYJ">New York Jets</option>
+                <option value="PHI">Philadelphia Eagles</option>
+                <option value="PIT">Pittsburgh Steelers</option>
+                <option value="SEA">Seattle Seahawks</option>
+                <option value="SF">San Francisco 49ers</option>
+                <option value="TB">Tampa Bay Buccaneers</option>
+                <option value="TEN">Tennessee Titans</option>
+                <option value="WAS">Washington Commanders</option>
+              </select>
+              <p class="ink-note">Select the team whose upcoming schedule and latest results should be displayed.</p>
+            </div>
+
+            <div class="ink-field">
+              <label class="ink-label" for="title">Custom title</label>
+              <input type="text" id="title" name="title" class="ink-input" placeholder="Leave blank for automatic title" maxlength="40" autocomplete="off" />
+              <p class="ink-note">Optional. Leave blank to use the generated matchup title automatically.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="ink-link-card">
+        <span class="ink-link-icon" aria-hidden="true">⌘</span>
+        <div class="ink-link-copy">
+          <a href="https://github.com/shadal18/inkypi-nfl-team-schedule" target="_blank" rel="noopener noreferrer">github.com/shadal18/inkypi-nfl-team-schedule</a>
+          <div class="ink-link-help">Setup help, updates, release notes, and source code.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+</form>
+
+<script src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const defaults = { title: "", nflTeam: "ARI" }
+    const values =
+      typeof loadPluginSettings !== "undefined" && loadPluginSettings && typeof pluginSettings !== "undefined" && pluginSettings
+        ? Object.assign({}, defaults, pluginSettings)
+        : defaults
+
+    const titleInput = document.getElementById("title")
+    const teamSelect = document.getElementById("nflTeam")
+    if (titleInput) titleInput.value = values.title != null ? values.title : defaults.title
+    if (teamSelect) teamSelect.value = values.nflTeam != null ? values.nflTeam : defaults.nflTeam
+
+    if (typeof kofiWidgetOverlay !== "undefined") {
+      const messages = ["I ♥ Coffee", "Tip Jar", "Fuel the Pixels", "Buy Me a Coffee", "Keep InkyPi Brewing"]
+      const message = messages[Math.floor(Math.random() * messages.length)]
+      kofiWidgetOverlay.draw("shadal", {
+        type: "floating-chat",
+        "floating-chat.donateButton.text": message,
+        "floating-chat.donateButton.background-color": "#00b9fe",
+        "floating-chat.donateButton.text-color": "#fff",
+      })
+    }
+  })
+</script>
